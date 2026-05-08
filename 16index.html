@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield | Password Analyzer</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --weak: #ef4444;
+            --medium: #f59e0b;
+            --strong: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .analyzer-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        h2 { margin-bottom: 20px; font-weight: 800; text-align: center; }
+
+        .input-group { position: relative; margin-bottom: 20px; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: #6366f1; }
+
+        .strength-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .strength-progress {
+            height: 100%;
+            width: 0%;
+            transition: 0.5s ease;
+        }
+
+        .criteria {
+            list-style: none;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        .criteria li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            transition: 0.3s;
+        }
+
+        .criteria li.met { color: var(--strong); }
+        .criteria li::before {
+            content: '○';
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .criteria li.met::before { content: '●'; }
+
+        #label {
+            text-align: right;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="analyzer-card">
+    <h2>Shield Analyzer</h2>
+    
+    <span id="label" style="color: #94a3b8;">Xavfsizlik: Bo'sh</span>
+    <div class="input-group">
+        <input type="password" id="password" placeholder="Parolni kiriting..." oninput="analyze()">
+    </div>
+
+    <div class="strength-bar">
+        <div id="progress" class="strength-progress"></div>
+    </div>
+
+    <ul class="criteria">
+        <li id="len">Kamida 8 ta belgi</li>
+        <li id="upper">Katta harf (A-Z)</li>
+        <li id="num">Raqam (0-9)</li>
+        <li id="special">Maxsus belgi (@#$%)</li>
+    </ul>
+</div>
+
+<script>
+    function analyze() {
+        const pass = document.getElementById('password').value;
+        const progress = document.getElementById('progress');
+        const label = document.getElementById('label');
+
+        const checks = {
+            len: pass.length >= 8,
+            upper: /[A-Z]/.test(pass),
+            num: /[0-9]/.test(pass),
+            special: /[^A-Za-z0-9]/.test(pass)
+        };
+
+        // UI ni yangilash
+        let score = 0;
+        for (let key in checks) {
+            const el = document.getElementById(key);
+            if (checks[key]) {
+                el.classList.add('met');
+                score++;
+            } else {
+                el.classList.remove('met');
+            }
+        }
+
+        // Progress bar va Label logikasi
+        let width = (score / 4) * 100;
+        progress.style.width = width + '%';
+
+        if (pass.length === 0) {
+            label.innerText = "Xavfsizlik: Bo'sh";
+            label.style.color = "#94a3b8";
+            progress.style.background = "#334155";
+        } else if (score <= 1) {
+            label.innerText = "Juda zaif";
+            label.style.color = "var(--weak)";
+            progress.style.background = "var(--weak)";
+        } else if (score <= 3) {
+            label.innerText = "O'rtacha";
+            label.style.color = "var(--medium)";
+            progress.style.background = "var(--medium)";
+        } else {
+            label.innerText = "Siz himoyalangansiz!";
+            label.style.color = "var(--strong)";
+            progress.style.background = "var(--strong)";
+        }
+    }
+</script>
+
+</body>
+</html>
